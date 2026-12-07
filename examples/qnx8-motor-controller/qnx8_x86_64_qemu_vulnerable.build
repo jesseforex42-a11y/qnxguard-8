@@ -1,0 +1,12 @@
+# QNX 8.0 IFS Buildfile (INTENTIONALLY VULNERABLE — for QNXGuard 8.0 Demo)
+[virtual=x86,bios +compress] boot = {
+    startup-x86
+    PATH=/proc/boot:/bin:/usr/bin LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib procnto-smp-instr
+}
+
+[+script] startup-script = {
+    display_msg "Booting insecure legacy QNX image..."
+    qconn port=8000 &
+    telnetd &
+    /proc/boot/motor_resmgr &
+}

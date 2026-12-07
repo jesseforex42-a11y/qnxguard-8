@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QNXGuard 8.0 — Host Safety, IPC, Secpol &amp; IFS Workbench for QNX Neutrino 8.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">Q8</div>
+      <div>
+        <div class="brand-title">QNXGuard 8.0 <span class="badge badge-cyan">QNX SDP 8.0 · x86_64 / aarch64le</span></div>
+        <div class="brand-sub">Host-Based Static Safety, IPC, Secpol, IFS Buildfile &amp; slog2 WCET Auditor · AlphaRail Studio</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a class="nav-pill nav-pill-highlight" href="./codelab.html">Interactive 6-Lab Codelab</a>
+      <a class="nav-pill" href="https://github.com/jesseforex42-a11y/qnxguard-8" target="_blank" rel="noopener">GitHub CLI &amp; MIT Source</a>
+      <button id="btn-export-sarif" class="btn btn-outline" type="button">Export SARIF 2.1.0</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- LEFT: ARTIFACT EDITOR & PRESETS -->
+    <section class="panel control-panel">
+      <div class="panel-head">
+        <h2>1. QNX 8.0 Target Artifact Inspector</h2>
+        <span class="mono-tag">12 RT Safety &amp; Security Rules</span>
+      </div>
+
+      <div class="preset-row" role="group" aria-label="QNX 8.0 Artifact Presets">
+        <button class="chip-btn active" data-preset="vuln_c" type="button">Vulnerable Resmgr (.c)</button>
+        <button class="chip-btn" data-preset="hard_c" type="button">Hardened Resmgr (.c)</button>
+        <button class="chip-btn" data-preset="vuln_build" type="button">Legacy IFS (.build)</button>
+        <button class="chip-btn" data-preset="hard_build" type="button">Hardened QEMU (.build)</button>
+        <button class="chip-btn" data-preset="vuln_secpol" type="button">Wildcard (.secpol)</button>
+      </div>
+
+      <div class="field-grid">
+        <label class="field">
+          <span>Artifact Filename</span>
+          <input id="input-filename" type="text" value="motor_resmgr_vulnerable.c" />
+        </label>
+        <label class="field">
+          <span>QNX 8.0 Target Architecture</span>
+          <input id="input-target" type="text" value="x86_64 (QEMU) · qcc -Vgcc_ntox86_64" readonly />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>QNX Neutrino 8.0 Source / .build / .secpol / CMake</span>
+        <textarea id="input-code" rows="15" spellcheck="false"></textarea>
+      </label>
+
+      <div class="cta-row">
+        <button id="btn-run-scan" class="btn btn-primary" type="button">Run QNXGuard 8.0 Audit</button>
+        <button id="btn-run-trace" class="btn btn-emerald" type="button">Audit slog2 WCET Trace</button>
+      </div>
+
+      <div class="cli-box">
+        <div class="cli-head">Linux / macOS / Windows Host CLI Equivalent</div>
+        <pre id="cli-preview">python3 -m qnxguard scan examples/qnx8-motor-controller/motor_resmgr_vulnerable.c --sarif report.sarif --fail-on-block</pre>
+      </div>
+    </section>
+
+    <!-- RIGHT: MICROKERNEL SAFETY COCKPIT -->
+    <section class="observatory">
+      <!-- TOP VISUAL: QNX 8.0 ARCHITECTURE SAFETY MAP -->
+      <div class="panel arch-panel">
+        <div class="panel-head">
+          <h2>2. QNX Neutrino 8.0 Microkernel Safety Boundary Map</h2>
+          <span id="arch-pill" class="badge badge-slate">READY · HOST ANALYZER</span>
+        </div>
+
+        <svg id="qnx-svg" viewBox="0 0 880 220" class="arch-svg" role="img" aria-label="QNX 8.0 Safety Boundary Map">
+          <!-- Microkernel Floor -->
+          <rect x="14" y="138" width="852" height="68" rx="12" class="layer-kernel" />
+          <text x="32" y="164" class="layer-title">QNX NEUTRINO 8.0 MICROKERNEL · procnto-smp-instr (64-bit x86_64 / aarch64le)</text>
+          <text x="32" y="185" class="layer-sub">Message Passing (MsgSend/MsgReceive/Pulse) · Priority Inheritance · InterruptAttachEvent · APS Scheduler</text>
+
+          <!-- 4 Safety Domains -->
+          <g id="dom-ipc" class="dom-box" transform="translate(14,16)">
+            <rect width="202" height="106" rx="12" />
+            <text x="14" y="26" class="dom-tag">DOMAIN 1 · IPC &amp; LOCKS</text>
+            <text x="14" y="48" class="dom-name">Pulse Guard &amp; Prio Inherit</text>
+            <text x="14" y="68" class="dom-rules">QNX-IPC-01 / 02 / 03</text>
+            <text id="dom-ipc-status" x="14" y="92" class="dom-status">STANDBY</text>
+          </g>
+
+          <g id="dom-rt" class="dom-box" transform="translate(230,16)">
+            <rect width="202" height="106" rx="12" />
+            <text x="14" y="26" class="dom-tag">DOMAIN 2 · DRIVER &amp; RT</text>
+            <text x="14" y="48" class="dom-name">ISR, MMIO &amp; Determinism</text>
+            <text x="14" y="68" class="dom-rules">QNX-MEM-01/02 · SLOG · SCHED</text>
+            <text id="dom-rt-status" x="14" y="92" class="dom-status">STANDBY</text>
+          </g>
+
+          <g id="dom-secpol" class="dom-box" transform="translate(446,16)">
+            <rect width="202" height="106" rx="12" />
+            <text x="14" y="26" class="dom-tag">DOMAIN 3 · LEAST PRIVILEGE</text>
+            <text x="14" y="48" class="dom-name">Resmgr &amp; Secpol Sandbox</text>
+            <text x="14" y="68" class="dom-rules">QNX-RESMGR-01 · SECPOL-01</text>
+            <text id="dom-secpol-status" x="14" y="92" class="dom-status">STANDBY</text>
+          </g>
+
+          <g id="dom-ifs" class="dom-box" transform="translate(662,16)">
+            <rect width="204" height="106" rx="12" />
+            <text x="14" y="26" class="dom-tag">DOMAIN 4 · IFS &amp; SDP 8.0</text>
+            <text x="14" y="48" class="dom-name">mkifs .build &amp; 64-bit qcc</text>
+            <text x="14" y="68" class="dom-rules">QNX-BUILD-01 · QCC-01 · PPS</text>
+            <text id="dom-ifs-status" x="14" y="92" class="dom-status">STANDBY</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- MIDDLE ROW: VERDICT & FINDINGS + WCET LATENCY TELEMETRY -->
+      <div class="split-row">
+        <div class="panel verdict-panel">
+          <div class="panel-head">
+            <h2>3. Safety Gate Verdict &amp; QNX 8.0 Diagnostics</h2>
+            <span id="verdict-badge" class="badge badge-slate">AWAITING AUDIT</span>
+          </div>
+          <div class="score-strip">
+            <div class="score-box">
+              <div class="score-val" id="score-val">--</div>
+              <div class="score-lbl">Safety Score</div>
+            </div>
+            <div class="summary-copy" id="summary-copy">Click <strong>Run QNXGuard 8.0 Audit</strong> to inspect the active QNX 8.0 C, .build, or .secpol artifact.</div>
+          </div>
+          <ul id="findings-list" class="findings-list"></ul>
+        </div>
+
+        <div class="panel trace-panel">
+          <div class="panel-head">
+            <h2>4. QNX slog2 Real-Time WCET Latency Audit</h2>
+            <span id="trace-badge" class="badge badge-slate">500 µs DEADLINE</span>
+          </div>
+          <div id="trace-metrics" class="trace-metrics">
+            <div class="metric"><span>Samples</span><strong id="m-samples">6</strong></div>
+            <div class="metric"><span>p99 Latency</span><strong id="m-p99">612.8 µs</strong></div>
+            <div class="metric"><span>Max Spike</span><strong id="m-max">612.8 µs</strong></div>
+            <div class="metric"><span>Deadline Misses</span><strong id="m-miss">1</strong></div>
+          </div>
+          <svg id="wcet-svg" viewBox="0 0 460 175" class="wcet-svg" role="img" aria-label="QNX slog2 WCET Latency Chart"></svg>
+          <p class="trace-note" id="trace-note">Monitors QNX 8.0 <code>slog2f</code> pulse latency traces (<code>pulse_us=&lt;N&gt;</code>) against hard RT deadlines to flag priority-inversion spikes before field deployment.</p>
+        </div>
+      </div>
+
+      <!-- BOTTOM: SARIF 2.1.0 PREVIEW -->
+      <div class="panel sarif-panel">
+        <div class="panel-head">
+          <h2>5. Machine-Readable SARIF 2.1.0 CI Output (GitHub Code Scanning / Momentics)</h2>
+          <span id="sarif-pill" class="mono-tag">results: 0</span>
+        </div>
+        <pre id="sarif-preview" class="sarif-preview">// Run an audit to generate live SARIF 2.1.0 output...</pre>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

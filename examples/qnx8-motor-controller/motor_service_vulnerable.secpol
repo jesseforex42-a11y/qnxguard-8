@@ -1,0 +1,3 @@
+# QNX 8.0 Security Policy (INTENTIONALLY OVER-PRIVILEGED — for QNXGuard 8.0 Demo)
+allow motor_srv_t self:ability *;
+allow motor_srv_t ability PROCMGR_AID_EOL;

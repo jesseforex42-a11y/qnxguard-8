@@ -1,0 +1,16 @@
+# QNX 8.0 Hardened QEMU x86_64 IFS Buildfile (100/100 PASS in QNXGuard 8.0)
+[virtual=x86_64,bios +compress] boot = {
+    startup-x86
+    PATH=/proc/boot:/system/bin LD_LIBRARY_PATH=/proc/boot:/system/lib procnto-smp-instr -v
+}
+
+[+script] startup-script = {
+    display_msg "Booting hardened QNX Neutrino 8.0 x86_64 QEMU image..."
+    secpolpush
+    slogger2 -U 21:21
+    random -U 22:22
+    on -T motor_srv_t -u 100:100 /proc/boot/motor_resmgr_hardened &
+}
+
+/etc/system/secpol.bin = motor_service_hardened.secpol.bin
+/proc/boot/motor_resmgr_hardened = build/motor_resmgr_hardened

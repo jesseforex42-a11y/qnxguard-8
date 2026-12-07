@@ -1,0 +1,4 @@
+# QNX 8.0 Hardened Security Policy (Least-Privilege — 100/100 PASS in QNXGuard 8.0)
+type motor_srv_t;
+allow_attach motor_srv_t /dev/motor0;
+allow motor_srv_t self:ability { io mem_phys pathspace channel_connect };

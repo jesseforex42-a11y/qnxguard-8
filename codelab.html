@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QNX 8.0 Real-Time Safety &amp; Security Hardening Codelab — QNXGuard 8.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">Q8</div>
+      <div>
+        <div class="brand-title">QNX 8.0 Hardening Codelab <span class="badge badge-emerald">6 Hands-On Labs · QNX Everywhere</span></div>
+        <div class="brand-sub">Step-by-step guide to building deterministic, least-privilege QNX Neutrino 8.0 services for QEMU x86_64 &amp; aarch64le</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a class="nav-pill" href="./index.html">&larr; Back to Live Workbench</a>
+      <a class="nav-pill" href="https://github.com/jesseforex42-a11y/qnxguard-8" target="_blank" rel="noopener">Clone Repo</a>
+    </div>
+  </header>
+
+  <main class="codelab-wrap">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Interactive Progress Tracker</h2>
+        <span id="lab-progress-label" class="badge badge-cyan">0 / 6 LABS COMPLETED</span>
+      </div>
+      <p class="summary-copy">This codelab walks engineers through setting up <strong>QNX SDP 8.0 (QNX Everywhere)</strong> on Linux, auditing a realistic real-time motor resource manager with <strong>QNXGuard 8.0</strong>, fixing 10 QNX-specific safety defects (kernel pulses, priority inheritance, <code>InterruptAttachEvent</code>, <code>_NTO_TCTL_IO_PRIV</code>, <code>.secpol</code>, and 64-bit <code>mkifs</code>), and gating CI with SARIF 2.1.0 + <code>slog2</code> WCET checks.</p>
+      <div class="progress-bar"><div id="lab-progress-fill" class="progress-fill" style="width:0%"></div></div>
+    </div>
+
+    <article class="lab-card" data-lab="1">
+      <div class="lab-head">
+        <h3>Lab 1 — Configure QNX SDP 8.0 Toolchain &amp; QEMU x86_64 Target</h3>
+        <button class="btn btn-outline lab-toggle" type="button">Mark Complete</button>
+      </div>
+      <p class="summary-copy">QNX 8.0 is 64-bit only (<code>x86_64</code> and <code>aarch64le</code>) — legacy 32-bit <code>gcc_ntox86</code> / <code>armle-v7</code> toolchains fail on SDP 8.0. Source your QNX Everywhere environment and cross-compile using our CMake toolchain file:</p>
+      <pre class="lab-code">source ~/qnx800/qnxsdp-env.sh
+git clone https://github.com/jesseforex42-a11y/qnxguard-8.git &amp;&amp; cd qnxguard-8
+cmake -B build -DCMAKE_TOOLCHAIN_FILE=cmake/qnx8-x86_64-toolchain.cmake
+cmake --build build</pre>
+    </article>
+
+    <article class="lab-card" data-lab="2">
+      <div class="lab-head">
+        <h3>Lab 2 — Baseline Audit: Catch 10 Real QNX 8.0 Defects in 1 Command</h3>
+        <button class="btn btn-outline lab-toggle" type="button">Mark Complete</button>
+      </div>
+      <p class="summary-copy">Run QNXGuard 8.0 on the intentionally vulnerable motor controller C resource manager before deploying to QEMU:</p>
+      <pre class="lab-code">python3 -m qnxguard scan examples/qnx8-motor-controller/motor_resmgr_vulnerable.c --sarif vuln.sarif --fail-on-block
+# Output: Verdict: BLOCK | Safety Score: 0/100 | Findings: 10 (Exit code 2)</pre>
+    </article>
+
+    <article class="lab-card" data-lab="3">
+      <div class="lab-head">
+        <h3>Lab 3 — Fix Kernel Pulse Corruption (QNX-IPC-01) &amp; Priority Inversion (QNX-IPC-02/03)</h3>
+        <button class="btn btn-outline lab-toggle" type="button">Mark Complete</button>
+      </div>
+      <p class="summary-copy">In QNX Neutrino, <code>MsgReceive()</code> returns <code>rcvid == 0</code> for timer/IRQ pulses. Calling <code>MsgReply(0, ...)</code> fails with <code>ESRCH</code>. Always branch on <code>rcvid == 0</code>, enforce <code>PTHREAD_PRIO_INHERIT</code> on shared mutexes, and bound blocking <code>MsgSend()</code> with <code>TimerTimeout()</code>:</p>
+      <pre class="lab-code">pthread_mutexattr_setprotocol(&amp;mattr, PTHREAD_PRIO_INHERIT);
+int rcvid = MsgReceive(chid, &amp;msg, sizeof(msg), NULL);
+if (rcvid == 0) {
+    slog2f(slog_buf, 10, SLOG2_INFO, "pulse code=%d", msg.pulse.code);
+    continue;
+}
+TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, NULL, &amp;timeout_ns, NULL);
+MsgSend(coid, &amp;msg.cmd, sizeof(msg.cmd), &amp;status, sizeof(status));</pre>
+    </article>
+
+    <article class="lab-card" data-lab="4">
+      <div class="lab-head">
+        <h3>Lab 4 — Migrate InterruptAttach() to InterruptAttachEvent() &amp; _NTO_TCTL_IO_PRIV</h3>
+        <button class="btn btn-outline lab-toggle" type="button">Mark Complete</button>
+      </div>
+      <p class="summary-copy">QNX 8.0 tightens I/O privilege isolation and recommends user-space interrupt service threads (ISTs) over kernel-mode ISRs:</p>
+      <pre class="lab-code">if (ThreadCtl(_NTO_TCTL_IO_PRIV, 0) == -1) return EXIT_FAILURE;
+volatile uint32_t *regs = mmap_device_memory(NULL, 4096, PROT_READ | PROT_WRITE | PROT_NOCACHE, 0, 0xFE000000ULL);
+if (regs == MAP_FAILED) return EXIT_FAILURE;
+
+SIGEV_PULSE_INIT(&amp;ev, coid, 32, _PULSE_CODE_MINAVAIL, 0);
+InterruptAttachEvent(11, &amp;ev, _NTO_INTR_FLAGS_TRK_MSK);</pre>
+    </article>
+
+    <article class="lab-card" data-lab="5">
+      <div class="lab-head">
+        <h3>Lab 5 — Harden QNX 8.0 Security Policy (.secpol) &amp; mkifs QEMU Boot Image (.build)</h3>
+        <button class="btn btn-outline lab-toggle" type="button">Mark Complete</button>
+      </div>
+      <p class="summary-copy">Remove wildcard abilities (<code>allow *</code>), strip <code>qconn</code>/<code>telnetd</code>, boot 64-bit <code>[virtual=x86_64,bios]</code>, run <code>secpolpush</code> + <code>slogger2</code>, and launch services non-root with <code>on -T motor_srv_t -u 100:100</code>:</p>
+      <pre class="lab-code">mkifs examples/qnx8-motor-controller/qnx8_x86_64_qemu_hardened.build qnx8-qemu.ifs
+python3 -m qnxguard scan examples/qnx8-motor-controller/qnx8_x86_64_qemu_hardened.build
+# Verdict: PASS | Safety Score: 100/100 | Findings: 0</pre>
+    </article>
+
+    <article class="lab-card" data-lab="6">
+      <div class="lab-head">
+        <h3>Lab 6 — Gate Real-Time WCET Deadlines on slog2 Traces &amp; Export SARIF to CI</h3>
+        <button class="btn btn-outline lab-toggle" type="button">Mark Complete</button>
+      </div>
+      <p class="summary-copy">Capture <code>slog2info</code> logs from QEMU or target hardware and assert zero WCET deadline misses alongside SARIF 2.1.0 code scanning:</p>
+      <pre class="lab-code">python3 -m qnxguard trace examples/qnx8-motor-controller/slog2_rt_trace.log --deadline-us 500
+# Detects seq=1004 spike (612.8 us &gt; 500 us deadline) -&gt; exit code 2 (DEADLINE_MISS)
+python3 -m unittest discover -s tests -v</pre>
+    </article>
+  </main>
+
+  <script>
+    const completed = new Set();
+    const cards = Array.from(document.querySelectorAll(".lab-card"));
+    function updateProgress() {
+      const pct = Math.round((completed.size / cards.length) * 100);
+      document.getElementById("lab-progress-fill").style.width = pct + "%";
+      document.getElementById("lab-progress-label").textContent = `${completed.size} / ${cards.length} LABS COMPLETED`;
+    }
+    cards.forEach((card) => {
+      const id = card.dataset.lab;
+      const btn = card.querySelector(".lab-toggle");
+      btn.addEventListener("click", () => {
+        if (completed.has(id)) {
+          completed.delete(id);
+          card.classList.remove("done");
+          btn.textContent = "Mark Complete";
+        } else {
+          completed.add(id);
+          card.classList.add("done");
+          btn.textContent = "Completed ✓";
+        }
+        updateProgress();
+      });
+    });
+  </script>
+</body>
+</html>

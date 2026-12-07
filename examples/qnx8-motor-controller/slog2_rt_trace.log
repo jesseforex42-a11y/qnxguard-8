@@ -1,0 +1,6 @@
+Dec 07 18:10:01.001 motor_srv.101 rt_loop INFO prio=32 pulse_us=42.5 irq=11 seq=1001
+Dec 07 18:10:01.011 motor_srv.101 rt_loop INFO prio=32 pulse_us=51.2 irq=11 seq=1002
+Dec 07 18:10:01.021 motor_srv.101 rt_loop INFO prio=32 pulse_us=68.0 irq=11 seq=1003
+Dec 07 18:10:01.031 motor_srv.101 rt_loop WARN prio=32 pulse_us=612.8 irq=11 seq=1004 note=priority_inversion_spike
+Dec 07 18:10:01.041 motor_srv.101 rt_loop INFO prio=32 pulse_us=47.9 irq=11 seq=1005
+Dec 07 18:10:01.051 motor_srv.101 rt_loop INFO prio=32 pulse_us=44.1 irq=11 seq=1006
