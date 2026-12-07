@@ -393,23 +393,23 @@ function renderRuntimeCockpit() {
           <path d="M 0 0 L 10 5 L 0 10 z" fill="#f59e0b" />
         </marker>
       </defs>
-      <rect x="14" y="18" width="168" height="60" rx="10" fill="#1e1b2e" stroke="#ef4444" stroke-width="2" />
-      <text x="26" y="40" fill="#fecaca" font-size="11" font-weight="700" font-family="JetBrains Mono">motor_resmgr (409612)</text>
-      <text x="26" y="58" fill="#fca5a5" font-size="10" font-family="JetBrains Mono">prio=60r · uid=0 · REPLY</text>
+      <rect x="10" y="18" width="174" height="60" rx="10" fill="#1e1b2e" stroke="#ef4444" stroke-width="2" />
+      <text x="20" y="40" fill="#fecaca" font-size="11" font-weight="700" font-family="JetBrains Mono">motor_resmgr (409612)</text>
+      <text x="20" y="58" fill="#fca5a5" font-size="10" font-family="JetBrains Mono">prio=60r · uid=0 · REPLY</text>
 
-      <rect x="276" y="18" width="168" height="60" rx="10" fill="#1e1b2e" stroke="#ef4444" stroke-width="2" />
-      <text x="288" y="40" fill="#fecaca" font-size="11" font-weight="700" font-family="JetBrains Mono">sensor_hub (409618)</text>
-      <text x="288" y="58" fill="#fca5a5" font-size="10" font-family="JetBrains Mono">prio=15r · REPLY · INVERTED</text>
+      <rect x="268" y="18" width="182" height="60" rx="10" fill="#1e1b2e" stroke="#ef4444" stroke-width="2" />
+      <text x="278" y="40" fill="#fecaca" font-size="11" font-weight="700" font-family="JetBrains Mono">sensor_hub (409618)</text>
+      <text x="278" y="58" fill="#fca5a5" font-size="9.5" font-family="JetBrains Mono">prio=15r · REPLY · INVERT</text>
 
-      <path d="M 182 36 Q 229 14 274 36" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arr-red)" />
-      <text x="229" y="18" text-anchor="middle" fill="#f87171" font-size="9.5" font-family="JetBrains Mono">REPLY WAIT</text>
-      <path d="M 276 62 Q 229 84 184 62" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arr-red)" />
-      <text x="229" y="88" text-anchor="middle" fill="#f87171" font-size="9.5" font-family="JetBrains Mono">DEADLOCK CYCLE</text>
+      <path d="M 184 36 Q 226 14 266 36" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arr-red)" />
+      <text x="226" y="18" text-anchor="middle" fill="#f87171" font-size="9.5" font-family="JetBrains Mono">REPLY WAIT</text>
+      <path d="M 268 62 Q 226 84 186 62" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arr-red)" />
+      <text x="226" y="88" text-anchor="middle" fill="#f87171" font-size="9.5" font-family="JetBrains Mono">DEADLOCK CYCLE</text>
 
-      <rect x="128" y="102" width="212" height="44" rx="8" fill="#1c1917" stroke="#f59e0b" stroke-width="1.6" />
-      <text x="140" y="121" fill="#fde68a" font-size="10.5" font-weight="700" font-family="JetBrains Mono">telemetry_logger (prio=55r)</text>
-      <text x="140" y="137" fill="#fbbf24" font-size="9.5" font-family="JetBrains Mono">MUTEX blocked on pid=409618 (prio=15)</text>
-      <path d="M 340 120 Q 375 106 365 80" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-amb)" />
+      <rect x="98" y="102" width="254" height="44" rx="8" fill="#1c1917" stroke="#f59e0b" stroke-width="1.6" />
+      <text x="110" y="121" fill="#fde68a" font-size="10.5" font-weight="700" font-family="JetBrains Mono">telemetry_logger (prio=55r)</text>
+      <text x="110" y="137" fill="#fbbf24" font-size="9.5" font-family="JetBrains Mono">MUTEX blocked on pid=409618 (prio=15)</text>
+      <path d="M 352 120 Q 382 106 372 80" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-amb)" />
     `;
   }
 
