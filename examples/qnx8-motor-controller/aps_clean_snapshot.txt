@@ -1,0 +1,4 @@
+# QNX 8.0 `aps show -v` — Balanced Hardened Partitions
+System       |  30% |  11.5% |   0ms | 0
+motor_rt     |  45% |  28.0% |   0ms | 0
+vision_ai    |  25% |  16.2% |   0ms | 0

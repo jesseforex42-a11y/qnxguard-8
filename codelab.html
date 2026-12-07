@@ -14,12 +14,13 @@
     <div class="brand">
       <div class="brand-mark">Q8</div>
       <div>
-        <div class="brand-title">QNX 8.0 Hardening Codelab <span class="badge badge-emerald">6 Hands-On Labs · QNX Everywhere</span></div>
+        <div class="brand-title">QNX 8.0 Hardening Codelab <span class="badge badge-emerald">8 Hands-On Labs · QNX Everywhere + QEMU</span></div>
         <div class="brand-sub">Step-by-step guide to building deterministic, least-privilege QNX Neutrino 8.0 services for QEMU x86_64 &amp; aarch64le</div>
       </div>
     </div>
     <div class="topbar-actions">
       <a class="nav-pill" href="./index.html">&larr; Back to Live Workbench</a>
+      <a class="nav-pill nav-pill-highlight" href="https://github.com/jesseforex42-a11y/qnxguard-8/blob/main/CODELAB.md" target="_blank" rel="noopener">Markdown CODELAB.md</a>
       <a class="nav-pill" href="https://github.com/jesseforex42-a11y/qnxguard-8" target="_blank" rel="noopener">Clone Repo</a>
     </div>
   </header>
@@ -28,7 +29,7 @@
     <div class="panel">
       <div class="panel-head">
         <h2>Interactive Progress Tracker</h2>
-        <span id="lab-progress-label" class="badge badge-cyan">0 / 6 LABS COMPLETED</span>
+        <span id="lab-progress-label" class="badge badge-cyan">0 / 8 LABS COMPLETED</span>
       </div>
       <p class="summary-copy">This codelab walks engineers through setting up <strong>QNX SDP 8.0 (QNX Everywhere)</strong> on Linux, auditing a realistic real-time motor resource manager with <strong>QNXGuard 8.0</strong>, fixing 10 QNX-specific safety defects (kernel pulses, priority inheritance, <code>InterruptAttachEvent</code>, <code>_NTO_TCTL_IO_PRIV</code>, <code>.secpol</code>, and 64-bit <code>mkifs</code>), and gating CI with SARIF 2.1.0 + <code>slog2</code> WCET checks.</p>
       <div class="progress-bar"><div id="lab-progress-fill" class="progress-fill" style="width:0%"></div></div>
@@ -99,13 +100,37 @@ python3 -m qnxguard scan examples/qnx8-motor-controller/qnx8_x86_64_qemu_hardene
 
     <article class="lab-card" data-lab="6">
       <div class="lab-head">
-        <h3>Lab 6 — Gate Real-Time WCET Deadlines on slog2 Traces &amp; Export SARIF to CI</h3>
+        <h3>Lab 6 — Gate Real-Time WCET Deadlines on slog2 Traces &amp; Auto-Fix Diffs</h3>
         <button class="btn btn-outline lab-toggle" type="button">Mark Complete</button>
       </div>
-      <p class="summary-copy">Capture <code>slog2info</code> logs from QEMU or target hardware and assert zero WCET deadline misses alongside SARIF 2.1.0 code scanning:</p>
+      <p class="summary-copy">Capture <code>slog2info</code> logs from QEMU or target hardware and assert zero WCET deadline misses alongside deterministic auto-fix diffs:</p>
       <pre class="lab-code">python3 -m qnxguard trace examples/qnx8-motor-controller/slog2_rt_trace.log --deadline-us 500
-# Detects seq=1004 spike (612.8 us &gt; 500 us deadline) -&gt; exit code 2 (DEADLINE_MISS)
-python3 -m unittest discover -s tests -v</pre>
+python3 -m qnxguard auto-fix examples/qnx8-motor-controller/qnx8_x86_64_qemu_vulnerable.build</pre>
+    </article>
+
+    <article class="lab-card" data-lab="7">
+      <div class="lab-head">
+        <h3>Lab 7 — Live pidin Circular IPC Deadlock &amp; Priority Inversion Auditing</h3>
+        <button class="btn btn-outline lab-toggle" type="button">Mark Complete</button>
+      </div>
+      <p class="summary-copy">Pipe live <code>pidin</code> snapshots over SSH from QEMU <code>x86_64</code> (or replay our fault-injected capture) to catch circular <code>REPLY</code> deadlocks, priority inversions, and root UID=0 services:</p>
+      <pre class="lab-code"># Live target over QEMU port-forward :2222:
+ssh -p 2222 qnxuser@127.0.0.1 'pidin -F "%a %b %N %p %J %B"' | python3 -m qnxguard pidin -
+
+# Reproducible fault-injected test (exit code 2, 1 circular IPC deadlock + 2 priority inversions):
+python3 -m qnxguard pidin examples/qnx8-motor-controller/pidin_deadlock_snapshot.txt</pre>
+    </article>
+
+    <article class="lab-card" data-lab="8">
+      <div class="lab-head">
+        <h3>Lab 8 — Audit APS Partition Bankruptcies, .kev ISR Storms &amp; VS Code / CI SARIF Gate</h3>
+        <button class="btn btn-outline lab-toggle" type="button">Mark Complete</button>
+      </div>
+      <p class="summary-copy">Check Adaptive Partitioning Scheduler budgets (<code>aps show -v</code>), QNX System Profiler <code>traceprinter</code> ISR spikes, run all 18 unit tests, and enable <code>vscode-extension/</code> + <code>.github/workflows/qnxguard-ci.yml</code>:</p>
+      <pre class="lab-code">python3 -m qnxguard aps examples/qnx8-motor-controller/aps_starvation_snapshot.txt
+python3 -m qnxguard kev examples/qnx8-motor-controller/kev_isr_storm_trace.txt
+python3 -m qnxguard qemu-preflight .
+python3 -m unittest discover -s tests -v  # 18/18 PASS</pre>
     </article>
   </main>
 

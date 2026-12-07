@@ -1,0 +1,5 @@
+# QNX Neutrino 8.0 `pidin -F "%a %b %N %p %J %B"` — Hardened Non-Root Clean Target
+409601 1 procnto-smp-instr 255r READY - uid=0
+409612 2 motor_resmgr 48r RECEIVE - uid=1001
+409618 1 sensor_hub 42r RECEIVE - uid=1002
+409624 3 telemetry_logger 18r NANOSLEEP - uid=1003

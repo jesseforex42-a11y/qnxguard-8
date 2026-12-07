@@ -1,0 +1,6 @@
+# QNX Neutrino 8.0 `pidin -F "%a %b %N %p %J %B"` — Fault-Injected Deadlock & Priority Inversion
+409601 1 procnto-smp-instr 255r READY - uid=0
+409612 2 motor_resmgr 60r REPLY 409618 uid=0
+409618 1 sensor_hub 15r REPLY 409612 uid=1002
+409624 3 telemetry_logger 55r MUTEX 409618 uid=1003
+409630 1 watchdog_rogue 252r READY - uid=1004

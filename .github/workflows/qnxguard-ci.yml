@@ -1,0 +1,30 @@
+name: QNXGuard 8.0 Safety & Runtime Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  qnxguard-audit:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run QNXGuard 8.0 Full Test Suite
+        run: python3 -m unittest discover -s tests -v
+      - name: Audit Hardened QNX 8.0 Reference Target + Export SARIF 2.1.0
+        run: |
+          python3 -m qnxguard scan examples/qnx8-motor-controller/motor_resmgr_hardened.c --sarif qnxguard-hardened.sarif --fail-on-block
+          python3 -m qnxguard pidin examples/qnx8-motor-controller/pidin_clean_snapshot.txt
+          python3 -m qnxguard aps examples/qnx8-motor-controller/aps_clean_snapshot.txt
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: qnxguard-hardened.sarif

@@ -1,0 +1,24 @@
+{
+  "name": "qnxguard-vscode",
+  "displayName": "QNXGuard 8.0 — QNX Neutrino 8.0 Safety & IPC Auditor",
+  "description": "Inline QNX Neutrino 8.0 safety, IPC pulse guard, secpol, mkifs .build, and 64-bit qcc diagnostics inside VS Code & QNX Momentics.",
+  "version": "2.0.0",
+  "publisher": "alpharail-studio",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Linters", "Programming Languages"],
+  "activationEvents": [
+    "onLanguage:c",
+    "onLanguage:cpp",
+    "onLanguage:cmake",
+    "workspaceContains:**/*.secpol",
+    "workspaceContains:**/*.build"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "qnxguard.scanFile", "title": "QNXGuard 8.0: Audit Active File" },
+      { "command": "qnxguard.qemuPreflight", "title": "QNXGuard 8.0: Run QEMU x86_64 + SDP 8.0 Preflight" }
+    ]
+  }
+}

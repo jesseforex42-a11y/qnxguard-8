@@ -1,0 +1,4 @@
+# QNX 8.0 `aps show -v` — Adaptive Partitioning Scheduler Bankruptcy & Saturation
+System       |  35% |  14.2% |   0ms | 0
+motor_rt     |  40% |  39.4% |  24ms | 2
+vision_ai    |  25% |  23.1% |   0ms | 0

@@ -14,12 +14,12 @@
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">Q8</div>
       <div>
-        <div class="brand-title">QNXGuard 8.0 <span class="badge badge-cyan">QNX SDP 8.0 · x86_64 / aarch64le</span></div>
-        <div class="brand-sub">Host-Based Static Safety, IPC, Secpol, IFS Buildfile &amp; slog2 WCET Auditor · AlphaRail Studio</div>
+        <div class="brand-title">QNXGuard 8.0 <span class="badge badge-cyan">v2.0 · QNX SDP 8.0 · x86_64 / aarch64le</span></div>
+        <div class="brand-sub">Host-to-Target Static Safety, pidin IPC Deadlock, APS Budget, slog2/.kev Trace &amp; QEMU Preflight · AlphaRail Studio</div>
       </div>
     </div>
     <div class="topbar-actions">
-      <a class="nav-pill nav-pill-highlight" href="./codelab.html">Interactive 6-Lab Codelab</a>
+      <a class="nav-pill nav-pill-highlight" href="./codelab.html">Interactive 8-Lab Codelab</a>
       <a class="nav-pill" href="https://github.com/jesseforex42-a11y/qnxguard-8" target="_blank" rel="noopener">GitHub CLI &amp; MIT Source</a>
       <button id="btn-export-sarif" class="btn btn-outline" type="button">Export SARIF 2.1.0</button>
     </div>
@@ -59,7 +59,8 @@
 
       <div class="cta-row">
         <button id="btn-run-scan" class="btn btn-primary" type="button">Run QNXGuard 8.0 Audit</button>
-        <button id="btn-run-trace" class="btn btn-emerald" type="button">Audit slog2 WCET Trace</button>
+        <button id="btn-run-autofix" class="btn btn-outline" type="button">Preview Auto-Fix Diff</button>
+        <button id="btn-run-trace" class="btn btn-emerald" type="button">Audit pidin + APS + slog2</button>
       </div>
 
       <div class="cli-box">
@@ -151,10 +152,31 @@
         </div>
       </div>
 
-      <!-- BOTTOM: SARIF 2.1.0 PREVIEW -->
+      <!-- NEW v2.0 ROW: PIDIN CIRCULAR IPC DEADLOCK & APS PARTITION STARVATION -->
+      <div class="split-row">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>5. Live pidin Circular IPC Deadlock &amp; Priority Inversion Graph</h2>
+            <span id="pidin-badge" class="badge badge-crimson">1 DEADLOCK CYCLE · BLOCK</span>
+          </div>
+          <svg id="pidin-svg" viewBox="0 0 460 156" class="wcet-svg" role="img" aria-label="QNX pidin IPC Deadlock Cycle Graph"></svg>
+          <p class="trace-note" id="pidin-note">Pipes live <code>ssh qnx8 'pidin -F "%a %b %N %p %J %B"' | python3 -m qnxguard pidin -</code> to detect circular <code>REPLY</code> deadlocks, priority inversions (prio 60 &rarr; 15), and root UID=0 services.</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>6. QNX APS Partition Bankruptcy &amp; .kev ISR Storm Audit</h2>
+            <span id="aps-badge" class="badge badge-crimson">2 BANKRUPTCIES · BLOCK</span>
+          </div>
+          <svg id="aps-svg" viewBox="0 0 460 156" class="wcet-svg" role="img" aria-label="QNX APS Partition Utilization Chart"></svg>
+          <p class="trace-note" id="aps-note">Audits <code>aps show -v</code> critical budget bankruptcies (<code>motor_rt: 39.4%/40% · 2 bankruptcies</code>) and <code>traceprinter</code> (.kev) ISR storms &gt; 50 &micro;s.</p>
+        </div>
+      </div>
+
+      <!-- BOTTOM: SARIF 2.1.0 & AUTO-FIX DIFF PREVIEW -->
       <div class="panel sarif-panel">
         <div class="panel-head">
-          <h2>5. Machine-Readable SARIF 2.1.0 CI Output (GitHub Code Scanning / Momentics)</h2>
+          <h2 id="output-panel-title">7. Machine-Readable SARIF 2.1.0 CI Output (GitHub Code Scanning / VS Code / Momentics)</h2>
           <span id="sarif-pill" class="mono-tag">results: 0</span>
         </div>
         <pre id="sarif-preview" class="sarif-preview">// Run an audit to generate live SARIF 2.1.0 output...</pre>

@@ -1,0 +1,5 @@
+# QNX 8.0 `traceprinter` (.kev dump) — Fault-Injected ISR Storm & MsgSend Spike
+t=00120410 INT_ENTR irq=11 duration_us=14.2
+t=00120980 INT_ENTR irq=11 duration_us=84.6
+t=00121540 KER_CALL MsgSend pid=409612 blocked_us=642.5
+t=00122110 INT_ENTR irq=11 duration_us=12.1

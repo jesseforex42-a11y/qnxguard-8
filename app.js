@@ -376,8 +376,91 @@ function runAudit() {
       }
     ]
   };
+  $("output-panel-title").textContent = "7. Machine-Readable SARIF 2.1.0 CI Output (GitHub Code Scanning / VS Code / Momentics)";
   $("sarif-pill").textContent = `results: ${res.findings.length}`;
   $("sarif-preview").textContent = JSON.stringify(lastSarif, null, 2);
+}
+
+function renderRuntimeCockpit() {
+  const pidinSvg = $("pidin-svg");
+  if (pidinSvg) {
+    pidinSvg.innerHTML = `
+      <defs>
+        <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#ef4444" />
+        </marker>
+        <marker id="arr-amb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#f59e0b" />
+        </marker>
+      </defs>
+      <rect x="14" y="18" width="168" height="60" rx="10" fill="#1e1b2e" stroke="#ef4444" stroke-width="2" />
+      <text x="26" y="40" fill="#fecaca" font-size="11" font-weight="700" font-family="JetBrains Mono">motor_resmgr (409612)</text>
+      <text x="26" y="58" fill="#fca5a5" font-size="10" font-family="JetBrains Mono">prio=60r · uid=0 · REPLY</text>
+
+      <rect x="276" y="18" width="168" height="60" rx="10" fill="#1e1b2e" stroke="#ef4444" stroke-width="2" />
+      <text x="288" y="40" fill="#fecaca" font-size="11" font-weight="700" font-family="JetBrains Mono">sensor_hub (409618)</text>
+      <text x="288" y="58" fill="#fca5a5" font-size="10" font-family="JetBrains Mono">prio=15r · REPLY · INVERTED</text>
+
+      <path d="M 182 36 Q 229 14 274 36" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arr-red)" />
+      <text x="229" y="18" text-anchor="middle" fill="#f87171" font-size="9.5" font-family="JetBrains Mono">REPLY WAIT</text>
+      <path d="M 276 62 Q 229 84 184 62" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arr-red)" />
+      <text x="229" y="88" text-anchor="middle" fill="#f87171" font-size="9.5" font-family="JetBrains Mono">DEADLOCK CYCLE</text>
+
+      <rect x="128" y="102" width="212" height="44" rx="8" fill="#1c1917" stroke="#f59e0b" stroke-width="1.6" />
+      <text x="140" y="121" fill="#fde68a" font-size="10.5" font-weight="700" font-family="JetBrains Mono">telemetry_logger (prio=55r)</text>
+      <text x="140" y="137" fill="#fbbf24" font-size="9.5" font-family="JetBrains Mono">MUTEX blocked on pid=409618 (prio=15)</text>
+      <path d="M 340 120 Q 375 106 365 80" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-amb)" />
+    `;
+  }
+
+  const apsSvg = $("aps-svg");
+  if (apsSvg) {
+    const parts = [
+      { name: "System", budget: 35, used: 14.2, bankrupt: 0, color: "#10b981" },
+      { name: "motor_rt", budget: 40, used: 39.4, bankrupt: 2, color: "#ef4444" },
+      { name: "vision_ai", budget: 25, used: 23.1, bankrupt: 0, color: "#f59e0b" },
+    ];
+    let rows = "";
+    parts.forEach((p, idx) => {
+      const y = 18 + idx * 45;
+      const pct = Math.min(100, (p.used / p.budget) * 100);
+      const barW = (pct / 100) * 230;
+      const tag = p.bankrupt > 0 ? `BANKRUPT (${p.bankrupt}x)` : pct >= 90 ? "SATURATED (92%)" : "HEALTHY (41%)";
+      rows += `
+        <text x="12" y="${y + 15}" fill="#e2e8f0" font-size="11" font-weight="700" font-family="JetBrains Mono">${p.name}</text>
+        <rect x="102" y="${y + 3}" width="230" height="16" rx="5" fill="#1e293b" />
+        <rect x="102" y="${y + 3}" width="${barW.toFixed(1)}" height="16" rx="5" fill="${p.color}" />
+        <text x="342" y="${y + 15}" fill="${p.color}" font-size="10" font-weight="700" font-family="JetBrains Mono">${tag}</text>
+        <text x="102" y="${y + 32}" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono">used ${p.used}% / budget ${p.budget}%</text>
+      `;
+    });
+    apsSvg.innerHTML = rows;
+  }
+}
+
+function previewAutoFix() {
+  const filename = $("input-filename").value.trim() || "target.c";
+  const raw = $("input-code").value;
+  let fixed = raw;
+  const notes = [];
+  if (filename.endsWith(".build")) {
+    fixed = fixed.replace(/^\s*qconn[^\n]*$/gm, "# [QNXGuard] Removed unauthenticated qconn daemon");
+    fixed = fixed.replace(/^\s*telnetd[^\n]*$/gm, "# [QNXGuard] Removed plaintext telnetd daemon");
+    fixed = fixed.replace("[virtual=x86,", "[virtual=x86_64,");
+    notes.push("QNX-BUILD-01 / QNX-QCC-01: Removed qconn/telnetd & upgraded to [virtual=x86_64]");
+  } else {
+    fixed = fixed.replace(/open\s*\(\s*("\/pps\/[^"]+")\s*,\s*([^,\)]+)\)/g, (_m, p1, p2) =>
+      p2.includes("O_NONBLOCK") ? _m : `open(${p1}, ${p2} | O_NONBLOCK)`
+    );
+    fixed = fixed.replace(/(iofunc_attr_init\s*\([^;]*)\b0(?:666|777)\b/g, "$10660");
+    notes.push("QNX-PPS-01 / QNX-RESMGR-01: Added O_NONBLOCK to /pps/ & tightened 0666 -> 0660");
+  }
+  const changed = fixed !== raw;
+  $("output-panel-title").textContent = "7. Deterministic QNXGuard 8.0 Auto-Fix Preview (`python3 -m qnxguard auto-fix`)";
+  $("sarif-pill").textContent = changed ? "PATCH READY" : "ALREADY CLEAN";
+  $("sarif-preview").textContent = changed
+    ? `# CLI: python3 -m qnxguard auto-fix ${filename} --write\n# Fixes: ${notes.join("; ")}\n\n${fixed}`
+    : `// ${filename} already has zero auto-fixable anti-patterns.`;
 }
 
 function escapeHtml(s) {
@@ -396,7 +479,11 @@ function loadPreset(key) {
 
 document.querySelectorAll(".chip-btn").forEach((b) => b.addEventListener("click", () => loadPreset(b.dataset.preset)));
 $("btn-run-scan").addEventListener("click", runAudit);
-$("btn-run-trace").addEventListener("click", () => renderWcetChart(500));
+if ($("btn-run-autofix")) $("btn-run-autofix").addEventListener("click", previewAutoFix);
+$("btn-run-trace").addEventListener("click", () => {
+  renderWcetChart(500);
+  renderRuntimeCockpit();
+});
 $("btn-export-sarif").addEventListener("click", () => {
   if (!lastSarif) runAudit();
   const blob = new Blob([JSON.stringify(lastSarif, null, 2)], { type: "application/sarif+json" });
@@ -407,4 +494,5 @@ $("btn-export-sarif").addEventListener("click", () => {
 });
 
 renderWcetChart(500);
+renderRuntimeCockpit();
 loadPreset("vuln_c");
